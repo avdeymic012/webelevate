@@ -290,7 +290,7 @@ h1, h2, h3 { font-family: var(--font-sans); font-weight: 800; letter-spacing: -0
 h1 { font-size: var(--fs-3xl); }
 h2 { font-size: var(--fs-2xl); }
 h3 { font-size: var(--fs-xl); }
-h4 { font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 700; }
+h4, .h4 { font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 700; letter-spacing: normal; line-height: inherit; }
 p { color: var(--text-muted); }
 p.lead { font-size: var(--fs-md); color: var(--text-muted); line-height: 1.65; }
 
@@ -560,6 +560,10 @@ body.menu-open { overflow: hidden; }
   .mac-copy p.lead { font-size: 0.95rem; line-height: 1.5; margin-top: var(--space-4); }
   .mac-copy .hero-ctas { flex-wrap: nowrap; gap: var(--space-2); margin-top: var(--space-5); }
   .mac-copy .hero-ctas .btn { padding: 0.8rem 1.05rem; font-size: 0.875rem; min-height: 46px; }
+}
+/* smallest phones: slightly tighter hero buttons so both fit side by side */
+@media (max-width: 360px) {
+  .mac-copy .hero-ctas .btn { padding-inline: 0.65rem; font-size: 0.8rem; }
 }
 
 /* The laptop, built to real proportions: a 612 x 435 lid (1.41 : 1, like a 14" MacBook), a base of
@@ -956,7 +960,7 @@ body.menu-open { overflow: hidden; }
   .timeline::before { display: none; }
   .timeline-step { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-4); align-items: start; text-align: left; }
   .timeline-num { margin: 0; flex-shrink: 0; grid-row: 1 / span 2; }
-  .timeline-step h4 { grid-column: 2; margin-top: 0; }
+  .timeline-step .h4 { grid-column: 2; margin-top: 0; }
   .timeline-step p { grid-column: 2; }
 }
 
@@ -1088,7 +1092,7 @@ body.menu-open { overflow: hidden; }
 /* ---------- Footer ---------- */
 footer { border-top: 1px solid var(--border); padding-block: var(--space-8) var(--space-6); }
 .footer-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-8); }
-.footer-col h4 { color: var(--text); margin-bottom: var(--space-4); }
+.footer-col .h4 { color: var(--text); margin-bottom: var(--space-4); }
 .footer-col a, .footer-col span { display: block; color: var(--text-muted); font-size: var(--fs-sm); padding: var(--space-2) 0; }
 .footer-col a:hover { color: var(--accent); }
 .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-6); border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--text-faint); }
@@ -1200,46 +1204,43 @@ footer { border-top: 1px solid var(--border); padding-block: var(--space-8) var(
 .team-avatar { width: 100%; aspect-ratio: 1; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--surface-2), var(--surface)); display: grid; place-items: center; font-family: var(--font-sans); font-size: var(--fs-2xl); font-weight: 800; color: var(--accent); margin-bottom: var(--space-4); border: 1px solid var(--border); }
 
 /* ---------- Scroll reveal ----------
-   Four distinct treatments keyed to content type, rather than one blanket
-   fade-up applied everywhere. Bare [data-reveal] (value "") is the default
-   for list items/cards; the rest are opted into per element. */
-[data-reveal=""] {
+   Content is visible by default. main.js adds .will-reveal only to elements that start below
+   the screen, so nothing depends on JavaScript to be readable. Four treatments by content
+   type: bare [data-reveal] (value "") is the default for list items and cards. */
+[data-reveal=""].will-reveal {
   opacity: 0;
-  transform: translateY(18px) scale(0.98);
-  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+  transform: translateY(14px) scale(0.99);
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
 }
-[data-reveal=""].is-visible { opacity: 1; transform: translateY(0) scale(1); }
+[data-reveal=""].will-reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); }
 
 /* Section intros: eyebrow, heading, and paragraph cascade in one after another.
-   The observed element itself (.section-head) is never clipped/transformed —
-   only its children are — so IntersectionObserver always sees normal, unclipped
-   geometry on the target (clip-path on an observed element can zero out its
-   intersection ratio in some engines; this sidesteps that entirely). */
-[data-reveal="heading"] > * {
+   The observed element itself (.section-head) is never clipped or transformed,
+   only its children, so IntersectionObserver always sees normal geometry. */
+[data-reveal="heading"].will-reveal > * {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+  transform: translateY(12px);
+  transition: opacity 340ms var(--ease-out), transform 340ms var(--ease-out);
 }
-[data-reveal="heading"] > *:nth-child(1) { transition-delay: 0ms; }
-[data-reveal="heading"] > *:nth-child(2) { transition-delay: 90ms; }
-[data-reveal="heading"] > *:nth-child(3) { transition-delay: 180ms; }
-[data-reveal="heading"].is-visible > * { opacity: 1; transform: translateY(0); }
+[data-reveal="heading"].will-reveal > *:nth-child(2) { transition-delay: 50ms; }
+[data-reveal="heading"].will-reveal > *:nth-child(3) { transition-delay: 100ms; }
+[data-reveal="heading"].will-reveal.is-visible > * { opacity: 1; transform: translateY(0); }
 
 /* Hero visuals / stat cards: materialize in place rather than slide */
-[data-reveal="visual"] {
+[data-reveal="visual"].will-reveal {
   opacity: 0;
-  transform: scale(0.9);
-  transition: opacity 460ms var(--ease-out), transform 460ms var(--ease-out);
+  transform: scale(0.95);
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
 }
-[data-reveal="visual"].is-visible { opacity: 1; transform: scale(1); }
+[data-reveal="visual"].will-reveal.is-visible { opacity: 1; transform: scale(1); }
 
 /* Prose blocks and CTA banners: ease into focus rather than slide */
-[data-reveal="soft"] {
+[data-reveal="soft"].will-reveal {
   opacity: 0;
-  filter: blur(8px);
-  transition: opacity 460ms var(--ease-out), filter 460ms var(--ease-out);
+  filter: blur(6px);
+  transition: opacity 320ms var(--ease-out), filter 320ms var(--ease-out);
 }
-[data-reveal="soft"].is-visible { opacity: 1; filter: blur(0); }
+[data-reveal="soft"].will-reveal.is-visible { opacity: 1; filter: blur(0); }
 
 /* Back to top */
 .back-to-top {
@@ -1343,3 +1344,38 @@ footer { border-top: 1px solid var(--border); padding-block: var(--space-8) var(
 .footer-col a.logo { display: flex; padding: 0; font-size: var(--fs-md); color: var(--text); }
 .footer-col a.logo:hover { color: var(--text); }
 .footer-col .logo .logo-mark { display: grid; padding: 0; }
+
+/* Contact details wrap on very narrow phones instead of overflowing the card */
+.info-card > div:last-child { min-width: 0; }
+.info-card a[href^="mailto:"] { overflow-wrap: anywhere; }
+/* Leave room for the nav when focus jumps to a field with an error */
+.field input, .field textarea { scroll-margin-block: 120px 48px; }
+
+/* ---------- Utilities (formerly inline style attributes; !important keeps their priority) ---------- */
+.u-mt-5 { margin-top: var(--space-5) !important; }
+.u-footer-blurb { margin-top: var(--space-4) !important; max-width: 260px !important; }
+.u-eyebrow-center { justify-content: center !important; width: 100% !important; }
+.u-lead-480 { max-width: 480px !important; margin: var(--space-4) auto 0 !important; }
+.u-mt-3 { margin-top: var(--space-3) !important; }
+.u-max-760 { max-width: 760px !important; }
+.u-project-sub { margin-top: 4px !important; font-size: var(--fs-xs) !important; }
+.u-mt-2px { margin-top: 2px !important; }
+.u-mt-7 { margin-top: var(--space-7) !important; }
+.u-mt-4 { margin-top: var(--space-4) !important; }
+.u-text-center { text-align: center !important; }
+.u-max-900 { max-width: 900px !important; }
+.u-lead-520 { max-width: 520px !important; margin: var(--space-4) auto 0 !important; }
+.u-founder { max-width: 360px !important; margin-inline: auto !important; text-align: center !important; }
+.u-founder-avatar { max-width: 220px !important; margin-inline: auto !important; }
+.u-ctas-404 { justify-content: center !important; margin-top: var(--space-6) !important; }
+.u-form-row { gap: 0 var(--space-5) !important; }
+.u-marquee-label { font-size: var(--fs-xs) !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; margin-bottom: var(--space-6) !important; }
+.u-fine-print { font-size: var(--fs-xs) !important; margin-top: var(--space-5) !important; }
+.u-text-sm { font-size: var(--fs-sm) !important; }
+.u-hp { display: none !important; }
+/* Very small phones: give the contact card enough width for the email domain on one line */
+@media (max-width: 360px) {
+  .contact-grid .card { padding: var(--space-5); }
+  .contact-grid .info-card { gap: var(--space-3); }
+  .contact-grid .info-icon { width: 36px; height: 36px; }
+}

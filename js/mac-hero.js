@@ -33,11 +33,11 @@
      The screenshots are 3:2 landscape, so the cards are 3:2 rectangles and every
      card shows its whole design. The five images simply repeat (card i uses i % 5). */
   var IMAGES = [
-    "images/dune.webp",
-    "images/grove.webp",
-    "images/ember.webp",
-    "images/marea.webp",
-    "images/form.webp"
+    "images/hero/dune.webp",
+    "images/hero/grove.webp",
+    "images/hero/ember.webp",
+    "images/hero/marea.webp",
+    "images/hero/form.webp"
   ];
   var CARD_W = 90, CARD_H = 60;   // design units, 3:2
 
@@ -46,6 +46,17 @@
   var isMobile = false;
   var metrics = { W: 900, H: 581, vw: 1440, vh: 900, zoomK: 1, centerShift: 0, startScale: 0.74, startY: 0 };
 
+  /* Cards stay invisible until the visitor scrolls, so fetch them after the page itself has loaded.
+     Decode right away (off the main thread) so a card never appears blank. */
+  function loadCard(img, src) {
+    function go() {
+      img.src = src;
+      if (img.decode) img.decode().catch(function () {});
+    }
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+  }
+
   function buildCards() {
     var n = isMobile ? 7 : 12;
     cardsEl.innerHTML = "";
@@ -53,11 +64,9 @@
     for (var i = 0; i < n; i++) {
       var el = document.createElement("div");
       el.className = "ms-card";
-      el.innerHTML = '<img src="' + IMAGES[i % IMAGES.length] + '" alt="" decoding="async" fetchpriority="low" draggable="false">';
+      el.innerHTML = '<img alt="" decoding="async" fetchpriority="low" draggable="false">';
       cardsEl.appendChild(el);
-      /* decode now (off the main thread) rather than on first reveal, so a card never appears blank */
-      var img = el.firstChild;
-      if (img && img.decode) img.decode().catch(function () {});
+      loadCard(el.firstChild, IMAGES[i % IMAGES.length]);
       cards.push(el);
     }
   }
@@ -225,8 +234,9 @@
 
     /* Seen from above, an open laptop is taller than in the flat front view and can spill
        out of a short window. While the camera is up, shrink it to fit and keep it between
-       the nav and the bottom edge. */
-    if (p < 0.34) {
+       the nav and the bottom edge. Only for the pinned animation: in the still (reduced
+       motion) layout the laptop sits below the headline and must not be pulled up over it. */
+    if (p < 0.34 && root.classList.contains("is-live")) {
       var box = laptopBounds();
       var avail = metrics.vh - FIT_TOP - FIT_BOTTOM;
       if (box[1] - box[0] > avail) {

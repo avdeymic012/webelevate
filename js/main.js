@@ -20,11 +20,13 @@
     var closeMenu = function () {
       menu.classList.remove("is-open");
       toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open menu");
       document.body.classList.remove("menu-open");
     };
     toggle.addEventListener("click", function () {
       var isOpen = menu.classList.toggle("is-open");
       toggle.setAttribute("aria-expanded", String(isOpen));
+      toggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
       document.body.classList.toggle("menu-open", isOpen);
     });
     menu.querySelectorAll("a").forEach(function (a) {
@@ -66,34 +68,37 @@
     }
   });
 
-  /* ---------- Scroll reveal ---------- */
+  /* ---------- Scroll reveal ----------
+     Content is visible by default. Only elements that start below the screen are hidden and
+     eased in as they approach, so nothing readable depends on this running. */
   var revealEls = document.querySelectorAll("[data-reveal]");
-  if (revealEls.length) {
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      revealEls.forEach(function (el) { el.classList.add("is-visible"); });
-    } else {
-      var observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              var el = entry.target;
-              var delay = el.getAttribute("data-reveal-delay") || 0;
-              setTimeout(function () { el.classList.add("is-visible"); }, Number(delay));
-              observer.unobserve(el);
-            }
-          });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -60px 0px" }
-      );
-      revealEls.forEach(function (el) { observer.observe(el); });
-    }
+  if (revealEls.length && !prefersReducedMotion && "IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var el = entry.target;
+            var delay = el.getAttribute("data-reveal-delay") || 0;
+            setTimeout(function () { el.classList.add("is-visible"); }, Number(delay));
+            observer.unobserve(el);
+          }
+        });
+      },
+      { threshold: 0, rootMargin: "0px 0px 8% 0px" }
+    );
+    revealEls.forEach(function (el) {
+      if (el.getBoundingClientRect().top > window.innerHeight) {
+        el.classList.add("will-reveal");
+        observer.observe(el);
+      }
+    });
   }
 
   /* Auto-stagger groups */
   document.querySelectorAll("[data-reveal-group]").forEach(function (group) {
     Array.prototype.forEach.call(group.children, function (child, i) {
       if (child.hasAttribute("data-reveal")) {
-        child.setAttribute("data-reveal-delay", i * 60);
+        child.setAttribute("data-reveal-delay", Math.min(i, 3) * 40);
       }
     });
   });
@@ -159,17 +164,32 @@
       });
     });
 
+    /* Show or clear a field's error and keep it linked for screen readers */
+    function setFieldError(field, bad) {
+      var wrap = field.closest(".field");
+      if (!wrap) return;
+      wrap.classList.toggle("has-error", bad);
+      var error = wrap.querySelector(".error");
+      var hint = wrap.querySelector(".hint");
+      var ids = [];
+      if (bad && error) ids.push(error.id);
+      if (hint) ids.push(hint.id);
+      if (bad) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+      if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+      else field.removeAttribute("aria-describedby");
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var valid = true;
       form.querySelectorAll("[required]").forEach(function (field) {
-        var wrap = field.closest(".field");
         var value = field.value.trim();
         var ok = value.length > 0;
         if (field.type === "email" && ok) {
           ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
         }
-        if (wrap) wrap.classList.toggle("has-error", !ok);
+        setFieldError(field, !ok);
         if (!ok) valid = false;
       });
       /* phone is optional; only complain if something was typed that can't be a phone number */
@@ -177,11 +197,14 @@
       if (phone) {
         var phoneVal = phone.value.trim();
         var phoneOk = phoneVal === "" || (/^[0-9+()\-.\s]+$/.test(phoneVal) && phoneVal.replace(/\D/g, "").length >= 7);
-        var phoneWrap = phone.closest(".field");
-        if (phoneWrap) phoneWrap.classList.toggle("has-error", !phoneOk);
+        setFieldError(phone, !phoneOk);
         if (!phoneOk) valid = false;
       }
-      if (!valid) return;
+      if (!valid) {
+        var firstBad = form.querySelector('[aria-invalid="true"]');
+        if (firstBad) firstBad.focus();
+        return;
+      }
 
       var submitBtn = form.querySelector('button[type="submit"]');
       var okStatus = form.querySelector(".form-status--ok");
@@ -228,16 +251,14 @@
     var phoneField = form.querySelector("#phone");
     if (phoneField) {
       phoneField.addEventListener("input", function () {
-        var wrap = phoneField.closest(".field");
-        if (wrap) wrap.classList.remove("has-error");
+        setFieldError(phoneField, false);
       });
     }
 
     form.querySelectorAll("[required]").forEach(function (field) {
       field.addEventListener("blur", function () {
-        var wrap = field.closest(".field");
-        if (wrap && wrap.classList.contains("has-error") && field.value.trim().length > 0) {
-          wrap.classList.remove("has-error");
+        if (field.getAttribute("aria-invalid") === "true" && field.value.trim().length > 0) {
+          setFieldError(field, false);
         }
       });
     });
