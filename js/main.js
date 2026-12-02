@@ -4,10 +4,11 @@
   var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Active nav link ---------- */
-  var path = location.pathname.split("/").pop() || "index.html";
+  var path = location.pathname.split("/").pop();
+  var isHome = path === "" || path === "index.html";
   document.querySelectorAll(".nav-links a, .mobile-menu a").forEach(function (a) {
     var href = a.getAttribute("href");
-    if (href === path || (path === "" && href === "index.html")) {
+    if (isHome ? href === "/" : href === path) {
       a.classList.add("active");
       a.setAttribute("aria-current", "page");
     }

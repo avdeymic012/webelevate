@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,500&family=Hanken+Grotesk:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css?v=20261125a" />
+<link rel="stylesheet" href="css/style.css?v=20261202a" />
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -34,7 +34,7 @@
    "@id": "https://www.webelevateagency.com/#business",
    "name": "WebElevate",
    "url": "https://www.webelevateagency.com/",
-   "description": "Website design and development for small businesses.",
+   "description": "WebElevate is a one-person web design business in Washington State that designs and builds custom websites for small businesses.",
    "email": "michael@webelevateagency.com",
    "logo": "https://www.webelevateagency.com/images/apple-touch-icon.png",
    "address": {
@@ -44,13 +44,26 @@
    },
    "founder": {
     "@type": "Person",
+    "@id": "https://www.webelevateagency.com/about.html#michael",
     "name": "Michael Avdeyev",
+    "jobTitle": "Founder and web designer",
+    "worksFor": {
+     "@id": "https://www.webelevateagency.com/#business"
+    },
     "sameAs": [
      "https://www.linkedin.com/in/michael-avdeyev-7ba961440/"
     ]
    },
    "sameAs": [
     "https://www.trustpilot.com/review/webelevateagency.com"
+   ],
+   "alternateName": "WebElevate Agency",
+   "knowsAbout": [
+    "Web design",
+    "Website development",
+    "Small business websites",
+    "Website redesign",
+    "Technical SEO basics"
    ]
   },
   {
@@ -69,6 +82,15 @@
      "item": "https://www.webelevateagency.com/about.html"
     }
    ]
+  },
+  {
+   "@type": "AboutPage",
+   "@id": "https://www.webelevateagency.com/about.html#page",
+   "url": "https://www.webelevateagency.com/about.html",
+   "name": "About Michael Avdeyev, Web Designer",
+   "about": {
+    "@id": "https://www.webelevateagency.com/#business"
+   }
   }
  ]
 }
@@ -81,14 +103,14 @@
 <!-- shared:header -->
 <div class="nav-wrap">
   <nav class="nav" aria-label="Primary">
-    <a class="logo" href="index.html">
+    <a class="logo" href="/">
       <span class="logo-mark" aria-hidden="true">
         <img src="images/logo-mark-96.webp" alt="" width="96" height="96" />
       </span>
       WebElevate
     </a>
     <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
+      <li><a href="/">Home</a></li>
       <li><a href="services.html">Services</a></li>
       <li><a href="portfolio.html">Portfolio</a></li>
       <li><a href="reviews.html">Reviews</a></li>
@@ -105,7 +127,7 @@
 </div>
 
 <div class="mobile-menu" id="mobile-menu">
-  <a href="index.html">Home</a>
+  <a href="/">Home</a>
   <a href="services.html">Services</a>
   <a href="portfolio.html">Portfolio</a>
   <a href="reviews.html">Reviews</a>
@@ -230,7 +252,7 @@
   <div class="container">
     <div class="footer-top">
       <div class="footer-col">
-        <a class="logo" href="index.html">
+        <a class="logo" href="/">
           <span class="logo-mark" aria-hidden="true">
         <img src="images/logo-mark-96.webp" alt="" width="96" height="96" />
       </span>
@@ -270,6 +292,6 @@
   <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
 
-<script src="js/main.js?v=20261125a"></script>
+<script src="js/main.js?v=20261202a"></script>
 </body>
 </html>
