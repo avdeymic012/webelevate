@@ -256,12 +256,18 @@
       });
     }
 
+    /* Clear errors while typing, never on blur: removing an error as the Send button is
+       being pressed moves the button and the click is lost. */
     form.querySelectorAll("[required]").forEach(function (field) {
-      field.addEventListener("blur", function () {
-        if (field.getAttribute("aria-invalid") === "true" && field.value.trim().length > 0) {
-          setFieldError(field, false);
-        }
+      field.addEventListener("input", function () {
+        if (field.getAttribute("aria-invalid") !== "true") return;
+        var value = field.value.trim();
+        var ok = value.length > 0 && (field.type !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
+        if (ok) setFieldError(field, false);
       });
     });
+
+    /* The button ships disabled so the form can't be sent before this script is handling it. */
+    form.querySelector('button[type="submit"]').disabled = false;
   }
 })();

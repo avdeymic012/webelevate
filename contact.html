@@ -147,6 +147,10 @@
       <div class="contact-grid">
 
         <div data-reveal>
+          <noscript>
+            <style>#contact-form { display: none; }</style>
+            <p class="form-privacy">The contact form needs JavaScript. Please email me instead at <a href="mailto:michael@webelevateagency.com">michael@webelevateagency.com</a>.</p>
+          </noscript>
           <form id="contact-form" novalidate>
             <input type="hidden" name="access_key" value="3aecf2c9-de97-4539-a050-36a633db6dbc" />
             <input type="hidden" name="subject" value="New inquiry from the WebElevate website" />
@@ -196,7 +200,7 @@
               <span class="error" id="message-error">Please share a few details about your project.</span>
               <span class="hint" id="message-hint">The more context you share, the easier it is to put together a plan. Please don't include passwords or payment card details here.</span>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+            <button type="submit" class="btn btn-primary btn-block" disabled>Send Message</button>
             <p class="form-privacy">We'll use your information to reply to your inquiry. See our <a href="/privacy">Privacy Policy</a>.</p>
             <div class="form-status form-status--ok" role="status" aria-live="polite">
               <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -298,6 +302,6 @@
   <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
 
-<script src="js/main.js?v=20261202a"></script>
+<script src="js/main.js?v=20261204a"></script>
 </body>
 </html>
