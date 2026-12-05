@@ -30,6 +30,15 @@
   function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
   function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  /* Write a style only when it changed. Most values sit still for long stretches of the scroll,
+     and every write makes the browser redo style work for that element and its subtree. */
+  function put(el, prop, val) {
+    var c = el.__mh || (el.__mh = {});
+    if (c[prop] === val) return;
+    c[prop] = val;
+    if (prop.charCodeAt(0) === 45) el.style.setProperty(prop, val);
+    else el.style[prop] = val;
+  }
   function rnd(i, k) { var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }
 
   /* ---------- card imagery ----------
@@ -95,6 +104,8 @@
     mac.style.setProperty("--persp", PERSP_CLOSED + "px");
     mac.style.transform = "scale(1)";
     holder.style.transform = "none";
+    mac.__mh = {};
+    holder.__mh = {};
 
     var top = Infinity, bottom = -Infinity;
     ["mac-lid", "mac-front", "mac-top"].forEach(function (cls) {
@@ -126,6 +137,8 @@
     /* the screen's centre sits a little above the laptop's centre; nudge it to the viewport's */
     metrics.centerShift = (mac.offsetWidth / 612) * 14;
     if (root.classList.contains("is-live")) measureStart();
+    metrics.top = root.getBoundingClientRect().top + window.scrollY;
+    metrics.total = root.offsetHeight - window.innerHeight;
     if (mobile !== isMobile || !cards.length) {
       isMobile = mobile;
       buildCards();
@@ -160,8 +173,8 @@
     var boundedRot = restOff + (1 - easeInOut(rot)) * spread * 0.35;
 
     var cw = CARD_W * c, ch = CARD_H * c;
-    cardsEl.style.setProperty("--cw", cw + "px");
-    cardsEl.style.setProperty("--ch", ch + "px");
+    put(cardsEl, "--cw", cw + "px");
+    put(cardsEl, "--ch", ch + "px");
 
     for (var i = 0; i < n; i++) {
       var sx = (rnd(i, 1) - 0.5) * 1500, sy = (rnd(i, 2) - 0.5) * 1000, sr = (rnd(i, 3) - 0.5) * 180;
@@ -180,36 +193,36 @@
       x = lerp(x, ax, m); y = lerp(y, ay, m); r = lerp(r, arot, m); sc = lerp(sc, asc, m);
 
       var el = cards[i];
-      el.style.opacity = String(clamp(a * 2.2, 0, 1));
-      el.style.transform = "translate(" + (x * c).toFixed(1) + "px," + (y * c).toFixed(1) + "px) rotate(" + r.toFixed(1) + "deg) scale(" + sc.toFixed(3) + ")";
+      put(el, "opacity", String(clamp(a * 2.2, 0, 1)));
+      put(el, "transform", "translate(" + (x * c).toFixed(1) + "px," + (y * c).toFixed(1) + "px) rotate(" + r.toFixed(1) + "deg) scale(" + sc.toFixed(3) + ")");
     }
 
-    intro.style.opacity = String(seg(p, 0.29, 0.36) * (1 - seg(p, 0.5, 0.56)));
+    put(intro, "opacity", String(seg(p, 0.29, 0.36) * (1 - seg(p, 0.5, 0.56))));
     var arcT = seg(p, 0.6, 0.7);
-    arcCopy.style.opacity = String(arcT);
-    arcCopy.style.transform = "translateY(" + ((1 - arcT) * 12) + "px)";
+    put(arcCopy, "opacity", String(arcT));
+    put(arcCopy, "transform", "translateY(" + ((1 - arcT) * 12) + "px)");
   }
 
   /* The gradient bloom reacts to what the cards are doing: it builds as they gather
      into the ring, eases back and sinks as the arc forms, then follows the rotation.
-     Values go on :root so the page background and the screen glow stay identical. */
-  var rootStyle = document.documentElement.style;
+     Values go on the ambient-light layer only, so a change restyles that layer, not the whole page. */
+  var glowEl = document.querySelector(".ambient-lights") || document.documentElement;
   function updateGlow(p) {
     var gather = easeInOut(seg(p, 0.34, 0.48));
     var relax = easeInOut(seg(p, 0.5, 0.7));
     var core = gather * (1 - 0.55 * relax);
     var gy = lerp(0, 16, easeInOut(seg(p, 0.48, 0.66)));
     var gx = -seg(p, 0.66, 0.94) * 16;
-    rootStyle.setProperty("--gcore", core.toFixed(3));
-    rootStyle.setProperty("--gx", gx.toFixed(2));
-    rootStyle.setProperty("--gy", gy.toFixed(2));
+    put(glowEl, "--gcore", core.toFixed(3));
+    put(glowEl, "--gx", gx.toFixed(2));
+    put(glowEl, "--gy", gy.toFixed(2));
   }
 
   /* ---------- the whole hero, driven by one number: p (0..1) ---------- */
   function render(p) {
     var copyT = seg(p, 0, 0.09);
-    copy.style.opacity = String(1 - copyT);
-    copy.style.transform = "translate3d(0," + (-copyT * 48).toFixed(1) + "px,0)";
+    put(copy, "opacity", String(1 - copyT));
+    put(copy, "transform", "translate3d(0," + (-copyT * 48).toFixed(1) + "px,0)");
     copy.style.visibility = copyT >= 1 ? "hidden" : "";
 
     var r = easeInOut(seg(p, 0, 0.26));
@@ -218,25 +231,25 @@
     var lid = easeInOut(seg(p, 0.02, 0.2));
     var cam = easeInOut(seg(p, 0.1, 0.31));
     var tilt = lerp(TILT_MAX, 0, cam);
-    mac.style.setProperty("--tilt", -tilt.toFixed(2) + "deg");
+    put(mac, "--tilt", -tilt.toFixed(2) + "deg");
     /* Seen from above, an upright screen is heavily foreshortened, which reads as squashed.
        A real screen is opened past vertical, so it leans back toward a high camera. Lean it
        back while the camera is up and straighten it as the camera comes down to eye level. */
     var lean = LEAN_MAX * lid * (tilt / TILT_MAX);
-    mac.style.setProperty("--lid", (lerp(-90, 0, lid) + lean).toFixed(2) + "deg");
+    put(mac, "--lid", (lerp(-90, 0, lid) + lean).toFixed(2) + "deg");
     /* the base's stacked plates, top face and ground shadow are edge-on at eye level: fade them out
        over the last few degrees so only the clean rounded front face is left */
-    mac.style.setProperty("--pl", Math.min(tilt / 9, 1).toFixed(3));
+    put(mac, "--pl", Math.min(tilt / 9, 1).toFixed(3));
     /* One camera for the whole laptop. It has real perspective while it looks down, and eases to a
        flat (long-lens) view at eye level so lid and base are exactly the same width when open. */
-    mac.style.setProperty("--persp", Math.round(60000 / (1 + (60000 / PERSP_CLOSED - 1) * (tilt / TILT_MAX))) + "px");
+    put(mac, "--persp", Math.round(60000 / (1 + (60000 / PERSP_CLOSED - 1) * (tilt / TILT_MAX))) + "px");
 
     /* Zoom into the screen while the silver and then the black dissolve. */
     var zoom = easeInOut(seg(p, 0.34, 0.6));
     var scale = lerp(metrics.startScale, 1, r) * (1 + (metrics.zoomK - 1) * zoom);
     var y = lerp(metrics.startY, 0, r) + zoom * metrics.centerShift;
-    holder.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
-    mac.style.transform = "scale(" + scale.toFixed(4) + ")";
+    put(holder, "transform", "translate3d(0," + y.toFixed(1) + "px,0)");
+    put(mac, "transform", "scale(" + scale.toFixed(4) + ")");
 
     /* Seen from above, an open laptop is taller than in the flat front view and can spill
        out of a short window. While the camera is up, shrink it to fit and keep it between
@@ -247,25 +260,25 @@
       var avail = metrics.vh - FIT_TOP - FIT_BOTTOM;
       if (box[1] - box[0] > avail) {
         scale *= avail / (box[1] - box[0]);
-        mac.style.transform = "scale(" + scale.toFixed(4) + ")";
+        put(mac, "transform", "scale(" + scale.toFixed(4) + ")");
         box = laptopBounds();
       }
       var shift = 0;
       if (box[0] < FIT_TOP) shift = FIT_TOP - box[0];
       else if (box[1] > metrics.vh - FIT_BOTTOM) shift = metrics.vh - FIT_BOTTOM - box[1];
-      if (shift) holder.style.transform = "translate3d(0," + (y + shift).toFixed(1) + "px,0)";
+      if (shift) put(holder, "transform", "translate3d(0," + (y + shift).toFixed(1) + "px,0)");
     }
 
     var chassisOpacity = String(1 - easeInOut(seg(p, 0.4, 0.56)));
-    for (var i = 0; i < chassis.length; i++) chassis[i].style.opacity = chassisOpacity;
-    mac.style.setProperty("--co", chassisOpacity);
-    mac.style.setProperty("--sa", (1 - easeInOut(seg(p, 0.52, 0.68))).toFixed(3));
+    for (var i = 0; i < chassis.length; i++) put(chassis[i], "opacity", chassisOpacity);
+    put(mac, "--co", chassisOpacity);
+    put(mac, "--sa", (1 - easeInOut(seg(p, 0.52, 0.68))).toFixed(3));
 
     /* Soften the black's edges while the silver is still fading, so by the time the
        frame is gone there is no rectangle left to see. */
     var feather = easeInOut(seg(p, 0.34, 0.56));
-    mac.style.setProperty("--f", (feather * metrics.W * 0.16).toFixed(1) + "px");
-    mac.style.setProperty("--mb", ((1 - seg(p, 0.34, 0.5)) * metrics.W * 0.09).toFixed(1) + "px");
+    put(mac, "--f", (feather * metrics.W * 0.16).toFixed(1) + "px");
+    put(mac, "--mb", ((1 - seg(p, 0.34, 0.5)) * metrics.W * 0.09).toFixed(1) + "px");
 
     renderScreen(p);
     updateGlow(p);
@@ -276,10 +289,10 @@
   }
 
   /* ---------- scroll wiring ---------- */
+  /* Read from scrollY and cached geometry, so a scroll event never forces a layout. */
   function progress() {
-    var total = root.offsetHeight - window.innerHeight;
-    if (total <= 0) return 0;
-    return clamp(-root.getBoundingClientRect().top / total, 0, 1);
+    if (metrics.total <= 0) return 0;
+    return clamp((window.scrollY - metrics.top) / metrics.total, 0, 1);
   }
 
   measure();
@@ -290,8 +303,8 @@
     var renderStatic = function () {
       render(0.26);
       renderScreen(0.94);
-      copy.style.opacity = "";
-      copy.style.transform = "";
+      put(copy, "opacity", "");
+      put(copy, "transform", "");
       copy.style.visibility = "";
     };
     root.classList.add("is-static");
@@ -314,7 +327,7 @@
   var vel = 0;
   var raf = 0;
   var last = 0;
-  var SMOOTH_TIME = 0.4;   // seconds the animation takes to catch up; higher = longer, floatier glide
+  var SMOOTH_TIME = 0.14;  // seconds the animation takes to catch up; higher = floatier but trails the scroll
   render(cur);
 
   /* Critically damped spring, timed in real seconds so it feels the same at 60 and 120 Hz.
