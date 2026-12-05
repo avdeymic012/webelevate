@@ -142,28 +142,31 @@
   /* ---------- Contact form: validate, then send through Web3Forms ---------- */
   var form = document.querySelector("#contact-form");
   if (form) {
-    /* Pricing buttons link here as contact.html?plan=<key>. Tick the matching box in the
-       "What are you interested in?" list. Unknown keys are ignored. */
+    /* Pricing buttons link here as contact.html?plan=<key>. Pick the matching choice
+       (and website package). Unknown keys are ignored. */
     var PLANS = {
-      "essential-website": "Essential Website ($899)",
-      "professional-website": "Professional Website ($1,499)",
-      "business-growth-website": "Business Growth Website (from $2,499)"
+      "lead-generation": { interest: "Lead Generation (quoted)" },
+      "essential-website": { interest: "Website only", pkg: "Essential Website ($899)" },
+      "professional-website": { interest: "Website only", pkg: "Professional Website ($1,499)" },
+      "business-growth-website": { interest: "Website only", pkg: "Business Growth Website (from $2,499)" }
     };
+    var interestRadios = form.querySelectorAll('input[name="interest"]');
+    var packageField = form.querySelector("[data-package-field]");
+    var packageSelect = form.querySelector("#package");
     var planKey = new URLSearchParams(window.location.search).get("plan");
-    var interestBoxes = form.querySelectorAll('input[name="interest"]');
     if (planKey && Object.prototype.hasOwnProperty.call(PLANS, planKey)) {
-      interestBoxes.forEach(function (box) { if (box.value === PLANS[planKey]) box.checked = true; });
+      var plan = PLANS[planKey];
+      interestRadios.forEach(function (r) { if (r.value === plan.interest) r.checked = true; });
+      if (plan.pkg && packageSelect) packageSelect.value = plan.pkg;
     }
-    /* one website package at a time; other options can be combined freely */
-    interestBoxes.forEach(function (box) {
-      box.addEventListener("change", function () {
-        var group = box.getAttribute("data-group");
-        if (!box.checked || !group) return;
-        interestBoxes.forEach(function (other) {
-          if (other !== box && other.getAttribute("data-group") === group) other.checked = false;
-        });
-      });
-    });
+    /* The package dropdown only matters for "Website only". Without JavaScript it stays visible. */
+    function syncPackage() {
+      if (!packageField) return;
+      var picked = form.querySelector('input[name="interest"]:checked');
+      packageField.hidden = !(picked && picked.value === "Website only");
+    }
+    interestRadios.forEach(function (r) { r.addEventListener("change", syncPackage); });
+    syncPackage();
 
     /* Show or clear a field's error and keep it linked for screen readers */
     function setFieldError(field, bad) {
@@ -214,11 +217,12 @@
       errStatus.classList.remove("is-visible");
 
       var payload = {};
-      var picked = [];
-      new FormData(form).forEach(function (value, key) {
-        if (key === "interest") picked.push(value); else payload[key] = value;
-      });
-      payload.interest = picked.length ? picked.join(" + ") : "Not sure yet / custom";
+      new FormData(form).forEach(function (value, key) { payload[key] = value; });
+      if (payload.interest === "Website only" && payload["package"]) {
+        payload.interest = "Website only: " + payload["package"];
+      }
+      if (!payload.interest) payload.interest = "Not sure yet";
+      delete payload["package"];
 
       /* never report success unless the form service really accepted the message */
       if (!payload.access_key || payload.access_key === "YOUR_ACCESS_KEY_HERE") {
@@ -239,6 +243,7 @@
           if (!result.ok) throw new Error("rejected");
           okStatus.classList.add("is-visible");
           form.reset();
+          syncPackage();
         })
         .catch(function () {
           errStatus.classList.add("is-visible");

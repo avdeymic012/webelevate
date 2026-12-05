@@ -1,27 +1,33 @@
 # WebElevate
 
-> WebElevate is a one-person web design business run by Michael Avdeyev in Washington State, USA. It designs and builds 100% custom websites (no templates) for small businesses and serves clients in several states. Contact: michael@webelevateagency.com
+> WebElevate is a one-person web design business run by Michael Avdeyev in Washington State, USA. It builds 100% custom websites (no templates) for small businesses, offers lead generation to trades and home-service businesses in Washington State, and serves clients in several states. Contact: michael@webelevateagency.com
 
 WebElevate is also written "WebElevate Agency". It is not affiliated with other companies of similar names.
 
-## Packages and pricing (USD)
+## Lead generation (main offer)
+- A website built to get calls, Google Business Profile work (claim, verify, fill in, photos, posts every week or two) and review requests (WebElevate provides a direct Google review link and wording, the client sends it after each finished job, and WebElevate replies to reviews)
+- A setup fee and a monthly fee, quoted per business
+- Month to month; cancel with 30 days' notice
+- No ranking guarantees
+
+## Website-only packages and pricing (USD)
 - Essential Website: $899, up to 2 pages
 - Professional Website: $1,499, up to 5 pages
 - Business Growth Website: from $2,499, up to 10 pages (quoted per project)
 - Add-on services: Minor Website Fixes from $150, Single-Page Redesign $500, Complete Redesign $1,499, Basic SEO Audit $199, Technical SEO $250, extra pages $199 per page, other extra work $75 per hour
 
-## How projects work
+## How website projects work
 - Payment: 50% deposit to start, 50% before launch
 - Revisions: 2 rounds total per project
 - After launch: 30 days of defect fixes in WebElevate's own work at no charge; later edits are $75 per hour
 - Clients buy and own their domain and hosting accounts; ownership of the custom website deliverables transfers after full payment
-- No maintenance plans or recurring billing
+- Website packages have no maintenance plan or recurring billing
 
 ## Pages
 - [Home](https://www.webelevateagency.com/): overview of the service
-- [Services and pricing](https://www.webelevateagency.com/services.html): packages, add-ons, process, and project terms with FAQ
-- [Portfolio](https://www.webelevateagency.com/portfolio.html): concept websites (not client work) for a coffee shop, a landscaping company and a fashion brand
+- [Services and pricing](https://www.webelevateagency.com/services.html): lead generation, website packages, add-ons, process, and project terms with FAQ
+- [Portfolio](https://www.webelevateagency.com/portfolio.html): concept websites (fictional businesses, not client work) for a roofer, a plumber and a house cleaning company, with live demos
 - [About](https://www.webelevateagency.com/about.html): about Michael Avdeyev
 - [Reviews](https://www.webelevateagency.com/reviews.html): link to WebElevate's page on Trustpilot
-- [Contact](https://www.webelevateagency.com/contact.html): start a project
+- [Contact](https://www.webelevateagency.com/contact.html): request a free call about lead generation or a website
 - [Privacy policy](https://www.webelevateagency.com/privacy)

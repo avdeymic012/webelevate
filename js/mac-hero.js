@@ -13,6 +13,9 @@
   var intro = root.querySelector("[data-ms-intro]");
   var arcCopy = root.querySelector("[data-ms-arc]");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Phones get the still version too: the pinned sequence was almost six screens of scrolling
+     before visitors reached the services. Decided once at load. */
+  var isPhone = window.matchMedia("(max-width: 767px)").matches;
 
   /* camera elevation of the closed laptop (deg) and how far a real screen leans back (deg) */
   var TILT_MAX = 42;
@@ -33,11 +36,11 @@
      The screenshots are 3:2 landscape, so the cards are 3:2 rectangles and every
      card shows its whole design. The five images simply repeat (card i uses i % 5). */
   var IMAGES = [
-    "images/hero/dune.webp",
-    "images/hero/grove.webp",
-    "images/hero/ember.webp",
-    "images/hero/marea.webp",
-    "images/hero/form.webp"
+    "images/hero/kettle-ridge.jpg",
+    "images/hero/linden-pine.jpg",
+    "images/hero/steady-valve.jpg",
+    "images/hero/kettle-ridge-process.jpg",
+    "images/hero/linden-pine-quote.jpg"
   ];
   var CARD_W = 90, CARD_H = 60;   // design units, 3:2
 
@@ -151,7 +154,10 @@
     var spread = isMobile ? 100 : 130;
     var startAng = -90 - spread / 2;
     var step = spread / (n - 1);
-    var boundedRot = -rot * spread * 0.35;
+    /* The arc glides leftward and comes to rest centred, with one card exactly at the top
+       (an even count needs half a step so a card, not a gap, lands in the middle). */
+    var restOff = n % 2 === 0 ? step / 2 : 0;
+    var boundedRot = restOff + (1 - easeInOut(rot)) * spread * 0.35;
 
     var cw = CARD_W * c, ch = CARD_H * c;
     cardsEl.style.setProperty("--cw", cw + "px");
@@ -278,7 +284,7 @@
 
   measure();
 
-  if (reduceMotion) {
+  if (reduceMotion || isPhone) {
     /* No pinning or scroll choreography: headline on top, laptop open below,
        screen showing its final frame. */
     var renderStatic = function () {
